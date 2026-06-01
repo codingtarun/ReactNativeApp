@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#   rn-smc  —  React Native Smart Content Forge
+#   Usage: ./create-rn-content ["Your Concept"]
+#          ./create-rn-content          (interactive mode)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+OUTPUT_BASE="$SCRIPT_DIR/../notes"
+DATE_PREFIX="$(date +%Y-%m-%d)"
+
+# ── Helpers ───────────────────────────────────────────────────────────────────
+slugify() {
+    echo "$1" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/-$//;s/^-//'
+}
+
+prompt_topic() {
+    if [ $# -gt 0 ]; then
+        echo "$*"
+        return
+    fi
+    echo ""
+    echo "┌─────────────────────────────────────────────────────────────┐"
+    echo "│        🚀  rn-smc — React Native Smart Content Forge         │"
+    echo "└─────────────────────────────────────────────────────────────┘"
+    echo ""
+    read -rp "📝 Enter your React Native concept / topic: " topic
+    if [ -z "$topic" ]; then
+        echo "❌ Topic cannot be empty. Exiting."
+        exit 1
+    fi
+    echo "$topic"
+}
+
+# ── Main ──────────────────────────────────────────────────────────────────────
+TOPIC="$(prompt_topic "$@")"
+SLUG="$(slugify "$TOPIC")"
+OUTPUT_DIR="$OUTPUT_BASE/$SLUG"
+mkdir -p "$OUTPUT_DIR"
+
+echo ""
+echo "✅ Output directory: $OUTPUT_DIR"
+echo ""
+
+# ── Generate AI Prompt ────────────────────────────────────────────────────────
+PROMPT_FILE="$OUTPUT_DIR/prompt.md"
+
+cat > "$PROMPT_FILE" << 'PROMPT_EOF'
+# rn-smc — React Native Smart Content Forge
+
+**Topic:** {{TOPIC}}
+**Date:** {{DATE}}
+**Output Directory:** {{OUTPUT_DIR}}
+
+## Your Mission
+You are an elite React Native educator, content strategist, and creative director. Your job is to take the concept above and deliver a complete learning + content package.
+
+---
+
+## Step 1 — Deep Research & Fact Check
+Before writing ANY content, research the topic thoroughly:
+1. Search the web for current best practices, official React Native docs, and community patterns.
+2. Identify common pitfalls, performance tips, and real-world use cases.
+3. Check if there are any recent API changes or deprecations (especially for New Architecture / Fabric / TurboModules).
+4. Find any relevant stats or comparisons (e.g., FlatList vs ScrollView performance).
+
+Summarize your research in 3-5 bullet points. Cite sources.
+
+---
+
+## Step 2 — Concise Learning Note (`note.md`)
+Write a short, scannable, copy-paste ready learning note (300-500 words).
+
+**Format:**
+- Start with a 1-sentence definition.
+- Include a **"When to Use"** section (bullet list).
+- Include a **"Quick Syntax / Cheat Sheet"** section with a clean code block.
+- Include **"Common Gotchas"** (2-3 bullets).
+- Include **"Pro Tip"** (1 bullet, actionable).
+- End with **"Related Concepts"** (links to other RN topics).
+
+**Style rules:**
+- Use Markdown.
+- Code blocks must use `jsx` or `tsx` syntax highlighting.
+- Keep it mobile-friendly: short paragraphs, bullet lists, bold keywords.
+- This note is for the developer to revisit quickly. Make it dense but scannable.
+
+**Output file:** `note.md`
+
+---
+
+## Step 3 — SEO Blog Post (`blog.md`)
+Write a professional blog post (~400-500 words) about this React Native concept.
+
+**Structure:**
+1. **Title** — SEO-optimized, under 60 characters
+2. **Excerpt** — 150-160 character meta description
+3. **Intro** — Hook, problem, promise (60-80 words)
+4. **What is [Concept]?** — Clear explanation with analogy if helpful (100-120 words)
+5. **Practical Example** — A real, working code snippet with comments (80-100 words of prose around it)
+6. **Best Practices** — 3 scannable bullet points
+7. **Common Mistakes** — 2 bullets with how to avoid them
+8. **Conclusion + CTA** — Summarize and invite readers to try it (50-60 words)
+
+**Formatting:**
+- Use Markdown with `#` headings.
+- Code blocks: `tsx` or `jsx` with syntax highlighting.
+- Include inline code for props, methods, and variable names.
+- Suggest 3-5 SEO keywords at the bottom.
+
+**Output file:** `blog.md`
+
+---
+
+## Step 4 — LinkedIn Post (`linkedin.md`)
+Write a scroll-stopping LinkedIn post (~150-220 words) for React Native developers.
+
+**Rules:**
+- Hook in the first line (bold statement, question, or "I used to think...").
+- Teach 1 core idea + 1 practical tip.
+- Include a short code snippet or pseudo-code (mobile-friendly formatting).
+- End with a CTA ("What's your approach?", "Save this for later", etc.).
+- Use short paragraphs and line breaks.
+- Include 5-7 hashtags (mix: #ReactNative, #MobileDev, #JavaScript, #TypeScript, topic-specific).
+
+**Output file:** `linkedin.md`
+
+---
+
+## Step 5 — Visual Identity System (`visual-identity.md`)
+Before creating any graphics, establish the locked visual identity.
+
+**MANDATORY: Use the React Native Mobile Dev palette.**
+
+| Token | Hex | Usage |
+|-------|-----|-------|
+| Primary | `#06B6D4` | CTAs, accents, highlights (cyan energy) |
+| Secondary | `#8B5CF6` | Innovation, gradients (violet) |
+| Accent | `#22D3EE` | Bright pops, code highlights |
+| Dark | `#0F172A` | Headlines, terminal backgrounds, deep slate |
+| Light | `#F8FAFC` | Cards, surfaces, clean white |
+| Muted | `#64748B` | Subtext, captions, secondary text |
+
+**Typography:**
+- **Display:** Inter (bold, geometric sans-serif) — for headlines. Clean, modern, Apple-like.
+- **Body:** Inter (neo-grotesque sans-serif) — highly legible at all sizes.
+- **Code:** JetBrains Mono (monospace) — for code blocks, props, snippets. Developer-native feel.
+
+**Style Keywords:** Clean mobile UI, fluid cyan gradients, dark-mode ready, modern dev aesthetic, iOS/Android harmony.
+**Mood:** Confident and curious — a mobile engineer who ships. Like a well-lit Apple Design Award presentation meets a VS Code dark theme.
+
+**Output file:** `visual-identity.md`
+
+---
+
+## Step 6 — Image Generation Prompts (`image-prompts.md`)
+Create 3 distinct, highly detailed prompts for an AI image generator (Midjourney, DALL·E, or Stable Diffusion).
+
+Each prompt must:
+- Be vivid and descriptive (style, lighting, composition, mood, colors).
+- Be directly relevant to the React Native topic.
+- Suggest a different visual angle:
+  1. **Conceptual / Abstract** — represents the idea visually (e.g., data flowing through a mobile screen).
+  2. **Practical / UI** — shows the concept in a real mobile interface (e.g., a FlatList in a dark-mode iOS app).
+  3. **Educational / Infographic** — clean diagram or code-on-screen aesthetic.
+- Include aspect ratio recommendation (1:1 for LinkedIn, 16:9 for blog hero, 4:5 for carousel).
+- Reference the React Native Mobile Dev palette colors (cyan `#06B6D4`, violet `#8B5CF6`, dark `#0F172A`).
+
+**Output file:** `image-prompts.md`
+
+---
+
+## Step 7 — Deliver
+Save all 5 files into: **{{OUTPUT_DIR}}**
+After saving, list the files and show a preview of each.
+PROMPT_EOF
+
+# Replace placeholders
+sed -i "s|{{TOPIC}}|$TOPIC|g" "$PROMPT_FILE"
+sed -i "s|{{DATE}}|$DATE_PREFIX|g" "$PROMPT_FILE"
+sed -i "s|{{OUTPUT_DIR}}|$OUTPUT_DIR|g" "$PROMPT_FILE"
+
+echo "🤖 AI prompt generated: $PROMPT_FILE"
+echo ""
+
+# ── Check for kimi CLI ────────────────────────────────────────────────────────
+if command -v kimi &> /dev/null; then
+    echo "💡 kimi CLI detected."
+    read -rp "⚡ Run the AI session now? [Y/n]: " RUN_NOW
+    RUN_NOW="${RUN_NOW:-Y}"
+    if [[ "$RUN_NOW" =~ ^[Yy]$ ]]; then
+        echo ""
+        echo "🚀 Launching AI content session..."
+        echo ""
+        cd "$OUTPUT_DIR" && kimi -f prompt.md
+        exit 0
+    fi
+fi
+
+# ── Manual Instructions ───────────────────────────────────────────────────────
+echo "────────────────────────────────────────────────────────────────"
+echo ""
+echo "🎯 Next steps:"
+echo ""
+echo "   Option A — Let kimi handle it:"
+echo "      cd $OUTPUT_DIR && kimi -f prompt.md"
+echo ""
+echo "   Option B — Copy the prompt into your AI chat of choice."
+echo ""
+echo "📁 Your workspace: $OUTPUT_DIR"
+echo ""
+ls -la "$OUTPUT_DIR"
+echo ""
