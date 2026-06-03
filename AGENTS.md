@@ -1,3 +1,4 @@
+<!-- From: /home/tarun/Desktop/Apps/ReactNativeApp/AGENTS.md -->
 # AGENTS.md — ReactNativeApp
 
 This file contains project-specific context for AI coding agents. The reader is assumed to know nothing about this codebase.
@@ -6,7 +7,9 @@ This file contains project-specific context for AI coding agents. The reader is 
 
 ## Project Overview
 
-This is a cross-platform mobile application built with **React Native** (v0.85.3) and bootstrapped with `@react-native-community/cli`. It targets both **Android** and **iOS**. The app is currently a fresh project using the default "New App Screen" template from `@react-native/new-app-screen`.
+This is a cross-platform mobile application built with **React Native** (v0.85.3) and bootstrapped with `@react-native-community/cli`. It targets both **Android** and **iOS**.
+
+The app is currently a minimal starter app: the root component (`App.tsx`) renders a simple "Hello World!!!" screen wrapped in a `SafeAreaProvider`. It was created from the default template but stripped down to a bare-bones UI.
 
 - **App name**: ReactNativeApp
 - **Package name (Android)**: `com.reactnativeapp`
@@ -49,7 +52,7 @@ This is a cross-platform mobile application built with **React Native** (v0.85.3
 
 ```
 ReactNativeApp/
-├── App.tsx                    # Root React component
+├── App.tsx                    # Root React component (minimal Hello World UI)
 ├── index.js                   # JS entry point (registers App with AppRegistry)
 ├── app.json                   # App metadata (name, displayName)
 ├── package.json               # Dependencies & npm scripts
@@ -60,6 +63,7 @@ ReactNativeApp/
 ├── .eslintrc.js               # ESLint root config (extends @react-native)
 ├── .prettierrc.js             # Prettier config
 ├── Gemfile                    # Ruby gems for CocoaPods & bundler
+├── .bundle/config             # Bundler config (BUNDLE_PATH: vendor/bundle)
 ├── android/                   # Android native project
 │   ├── app/
 │   │   ├── build.gradle       # App-level Gradle build config
@@ -74,8 +78,12 @@ ReactNativeApp/
 │   │   └── AppDelegate.swift  # Swift app delegate (New Arch compatible)
 │   ├── ReactNativeApp.xcodeproj/
 │   └── Podfile                # CocoaPods dependencies
-└── __tests__/                 # Jest tests
-    └── App.test.tsx           # Smoke test: renders App without crashing
+├── __tests__/                 # Jest tests
+│   └── App.test.tsx           # Smoke test: renders App without crashing
+└── DOCS/                      # Learning hub & content generation (committed to git)
+    ├── README.md
+    ├── rn-smc/                # Content generation agent scripts
+    └── notes/                 # Generated learning notes by topic
 ```
 
 ### Code Organization
@@ -85,6 +93,14 @@ The project uses a **flat root-level structure** for TypeScript/JavaScript sourc
 Native code is organized under:
 - `android/app/src/main/java/com/reactnativeapp/` (Kotlin)
 - `ios/ReactNativeApp/` (Swift)
+
+### Documentation Hub
+
+The `DOCS/` directory is a first-class part of the repo (not gitignored). It contains:
+- `DOCS/rn-smc/` — a shell-based content generation agent that turns React Native concepts into learning packages (note, blog, LinkedIn post, image prompts).
+- `DOCS/notes/<topic-slug>/` — generated content output folders.
+
+Do not treat `DOCS/` as build output; it is curated project documentation.
 
 ---
 
@@ -155,7 +171,7 @@ Many files include a leading JSDoc/comment block with `@format`, which signals P
 ### Naming & Structure
 
 - React components are defined as regular functions (not arrow functions) in the current `App.tsx`.
-- Styles are defined using `StyleSheet.create()`.
+- Styles are defined using `StyleSheet.create()` when present.
 - Native modules and components use PascalCase for class names.
 
 ---
@@ -220,3 +236,18 @@ The project depends on `react-native-safe-area-context` and wraps the app in `<S
 | `ios/ReactNativeApp/AppDelegate.swift` | iOS app bootstrap (New Architecture). |
 | `tsconfig.json` | TypeScript compiler settings. |
 | `.eslintrc.js` / `.prettierrc.js` | Linting and formatting rules. |
+| `DOCS/README.md` | Documentation hub overview. |
+
+---
+
+## Agent Interaction Rules
+
+> **Role**: Teacher / Guide  
+> **Student**: The user (beginner learning React Native)
+
+1. **Do NOT write code or modify files for the user.** Only provide answers, explanations, and guidance in the chat.
+2. **Use React Native v0.85.3 documentation** as the primary reference when answering queries.
+3. **Keep answers simple.** Explain concepts in the simplest possible language, as if teaching a brand-new student.
+4. **Encourage hands-on learning.** Prompt the user to implement changes themselves after explaining the concept.
+5. **Be patient and supportive.** Celebrate progress and clarify without judgment.
+6. **Create a learning note for every question asked.** After answering in chat, summarize the explanation into a markdown note and save it inside a new folder under `DOCS/notes/<topic-name>/`. The user may use these notes for later revision.

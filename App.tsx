@@ -5,40 +5,45 @@
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import Navbar from './src/components/Navbar';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
+    <SafeAreaProvider style={isDarkMode ? styles.darkMode : styles.lightMode}>
+      <View style={{ flex: 1, alignItems: 'flex-end' }}>
+        <Text
+          style={[
+            isDarkMode ? styles.darkMode : styles.lightMode,
+            styles.title,
+          ]}
+        >
+          Bhatko
+        </Text>
+        <Navbar />
+      </View>
     </SafeAreaProvider>
   );
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  container: {
+  title: {
     flex: 1,
+    alignItems: 'flex-end',
+    backgroundColor: 'red',
+    fontSize: 30,
+    fontWeight: 'bold',
+  },
+  darkMode: {
+    color: '#FFFFFF',
+    backgroundColor: '#000000',
+  },
+  lightMode: {
+    color: '#000000',
+    backgroundColor: '#ffffff',
   },
 });
 
